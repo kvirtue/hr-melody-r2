@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Occupancy_Confirmed__c</fullName>
+    <label>Occupancy Confirmed</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>FSM gate: set true at OCC_CONFIRMED. Together with HR_Dates_Confirmed__c, gates the transition to BROWSING_WITH_RATE.</description>
+</CustomField>

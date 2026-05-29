@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Event_Type__c</fullName>
+    <label>Event Type</label>
+    <type>Picklist</type>
+    <required>true</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>SESSION_STARTED</fullName><default>false</default><label>Session Started</label></value>
+            <value><fullName>INTENT_DETECTED</fullName><default>false</default><label>Intent Detected</label></value>
+            <value><fullName>INTENT_FALLBACK</fullName><default>false</default><label>Intent Fallback</label></value>
+            <value><fullName>PROPERTY_CONFIRMED</fullName><default>false</default><label>Property Confirmed</label></value>
+            <value><fullName>DATE_CONFIRMED</fullName><default>false</default><label>Date Confirmed</label></value>
+            <value><fullName>OCC_CONFIRMED</fullName><default>false</default><label>Occupancy Confirmed</label></value>
+            <value><fullName>CAROUSEL_VIEWED</fullName><default>false</default><label>Carousel Viewed</label></value>
+            <value><fullName>ROOM_DETAILS_VIEWED</fullName><default>false</default><label>Room Details Viewed</label></value>
+            <value><fullName>ROOM_SELECTED</fullName><default>false</default><label>Room Selected</label></value>
+            <value><fullName>RATE_VIEWED</fullName><default>false</default><label>Rate Viewed</label></value>
+            <value><fullName>RATE_SELECTED</fullName><default>false</default><label>Rate Selected</label></value>
+            <value><fullName>VIEW_ALL_ROOMS_CTA</fullName><default>false</default><label>View All Rooms CTA</label></value>
+            <value><fullName>FILTER_APPLIED</fullName><default>false</default><label>Filter Applied</label></value>
+            <value><fullName>SUMMARY_REVIEWED</fullName><default>false</default><label>Summary Reviewed</label></value>
+            <value><fullName>CHECKOUT_CONTINUED</fullName><default>false</default><label>Checkout Continued</label></value>
+            <value><fullName>IBE_HANDOFF</fullName><default>false</default><label>IBE Handoff</label></value>
+            <value><fullName>UNITY_LOGIN_PROMPTED</fullName><default>false</default><label>Unity Login Prompted</label></value>
+            <value><fullName>UNITY_LOGIN_COMPLETED</fullName><default>false</default><label>Unity Login Completed</label></value>
+            <value><fullName>UNITY_LOGIN_DECLINED</fullName><default>false</default><label>Unity Login Declined</label></value>
+            <value><fullName>COMP_CHECK_PERFORMED</fullName><default>false</default><label>Comp Check Performed</label></value>
+            <value><fullName>COMP_AVAILABLE</fullName><default>false</default><label>Comp Available</label></value>
+            <value><fullName>COMP_NOT_AVAILABLE</fullName><default>false</default><label>Comp Not Available</label></value>
+            <value><fullName>CSAT_SUBMITTED</fullName><default>false</default><label>CSAT Submitted</label></value>
+            <value><fullName>ESCALATION_TRIGGERED</fullName><default>false</default><label>Escalation Triggered</label></value>
+            <value><fullName>SESSION_ABANDONED</fullName><default>false</default><label>Session Abandoned</label></value>
+            <value><fullName>SESSION_TIMEOUT</fullName><default>false</default><label>Session Timeout</label></value>
+            <value><fullName>SHR_API_CALLED</fullName><default>false</default><label>SHR API Called</label></value>
+            <value><fullName>SHR_API_RESPONSE</fullName><default>false</default><label>SHR API Response</label></value>
+            <value><fullName>ERROR</fullName><default>false</default><label>Error</label></value>
+            <value><fullName>PEAK_PERIOD_MARKER</fullName><default>false</default><label>Peak Period Marker</label></value>
+        </valueSetDefinition>
+    </valueSet>
+    <description>30 event types covering all Melody Metrics MVP categories. Immutable after insert (VR001).</description>
+</CustomField>

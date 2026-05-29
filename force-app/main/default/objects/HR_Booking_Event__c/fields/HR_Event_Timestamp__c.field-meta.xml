@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Event_Timestamp__c</fullName>
+    <label>Event Timestamp</label>
+    <type>DateTime</type>
+    <required>true</required>
+    <description>UTC. Set at insert by LogBookingEvent invocable. Never updated — VR001 blocks changes.</description>
+</CustomField>

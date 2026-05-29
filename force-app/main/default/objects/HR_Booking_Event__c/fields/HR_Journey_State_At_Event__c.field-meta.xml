@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Journey_State_At_Event__c</fullName>
+    <label>Journey State At Event</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>IDLE</fullName><default>false</default><label>IDLE</label></value>
+            <value><fullName>PROPERTY_PENDING</fullName><default>false</default><label>PROPERTY_PENDING</label></value>
+            <value><fullName>PROPERTY_CONFIRMED</fullName><default>false</default><label>PROPERTY_CONFIRMED</label></value>
+            <value><fullName>DATE_PENDING</fullName><default>false</default><label>DATE_PENDING</label></value>
+            <value><fullName>DATE_CONFIRMED</fullName><default>false</default><label>DATE_CONFIRMED</label></value>
+            <value><fullName>OCC_PENDING</fullName><default>false</default><label>OCC_PENDING</label></value>
+            <value><fullName>OCC_CONFIRMED</fullName><default>false</default><label>OCC_CONFIRMED</label></value>
+            <value><fullName>BROWSING_NO_RATE</fullName><default>false</default><label>BROWSING_NO_RATE</label></value>
+            <value><fullName>BROWSING_WITH_RATE</fullName><default>false</default><label>BROWSING_WITH_RATE</label></value>
+            <value><fullName>RATE_PENDING</fullName><default>false</default><label>RATE_PENDING</label></value>
+            <value><fullName>RATE_CONFIRMED</fullName><default>false</default><label>RATE_CONFIRMED</label></value>
+            <value><fullName>SUMMARY_REVIEW</fullName><default>false</default><label>SUMMARY_REVIEW</label></value>
+            <value><fullName>IBE_HANDOFF</fullName><default>false</default><label>IBE_HANDOFF</label></value>
+            <value><fullName>COMPLETE</fullName><default>false</default><label>COMPLETE</label></value>
+            <value><fullName>ESCALATED</fullName><default>false</default><label>ESCALATED</label></value>
+            <value><fullName>CANCELLED</fullName><default>false</default><label>CANCELLED</label></value>
+            <value><fullName>ABANDONED</fullName><default>false</default><label>ABANDONED</label></value>
+        </valueSetDefinition>
+    </valueSet>
+    <description>Snapshot of HR_Booking_Session__c.HR_Journey_State__c at time event was written. Enables funnel analysis without joining to session.</description>
+</CustomField>

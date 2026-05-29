@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Max_Occupants_Per_Room__c</fullName>
+    <label>Max Occupants Per Room</label>
+    <type>Number</type>
+    <precision>2</precision>
+    <scale>0</scale>
+    <required>true</required>
+    <defaultValue>4</defaultValue>
+    <description>BRD 1.03.03: auto-room-add rule divides total guests by this value. Default 4 (2 adults + 2 children or 4 adults).</description>
+</CustomField>

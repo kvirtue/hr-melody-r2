@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingSession_VR001</fullName>
+    <active>true</active>
+    <description>Check-out date must be strictly after check-in date.</description>
+    <errorConditionFormula>NOT(ISBLANK(HR_Check_In_Date__c)) &amp;&amp; NOT(ISBLANK(HR_Check_Out_Date__c)) &amp;&amp; HR_Check_Out_Date__c &lt;= HR_Check_In_Date__c</errorConditionFormula>
+    <errorMessage>Check Out Date must be after Check In Date.</errorMessage>
+    <errorDisplayField>HR_Check_Out_Date__c</errorDisplayField>
+</ValidationRule>

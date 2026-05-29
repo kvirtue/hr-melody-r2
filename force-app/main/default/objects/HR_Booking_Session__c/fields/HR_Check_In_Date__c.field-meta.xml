@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Check_In_Date__c</fullName>
+    <label>Check In Date</label>
+    <type>Date</type>
+    <required>false</required>
+    <description>Null until DATE_CONFIRMED state. VR001 enforces check-out after check-in.</description>
+</CustomField>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>CLT wrapper for Find Hotels. Calls HotelReservation @InvocableMethod and outputs HotelCarouselDTO as a typed Apex variable so the CLT renderable flag is preserved through the GenAiFunction pipeline.</description>
+    <label>Find Hotels Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Active</status>
+    <interviewLabel>Find Hotels Flow {!$Flow.CurrentDateTime}</interviewLabel>
+
+    <!-- ── Start ──────────────────────────────────────────────────────────── -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Call_Hotel_Reservation</targetReference>
+        </connector>
+    </start>
+
+    <!-- ── Apex action: HotelReservation @InvocableMethod ────────────────── -->
+    <actionCalls>
+        <name>Call_Hotel_Reservation</name>
+        <label>Call Hotel Reservation</label>
+        <locationX>176</locationX>
+        <locationY>176</locationY>
+        <actionName>HotelReservation</actionName>
+        <actionType>apex</actionType>
+        <outputParameters>
+            <assignToReference>hotels</assignToReference>
+            <name>hotels</name>
+        </outputParameters>
+    </actionCalls>
+
+    <!-- ── Output variable: typed as HotelCarouselDTO ────────────────────── -->
+    <variables>
+        <name>hotels</name>
+        <apexClass>HotelCarouselDTO</apexClass>
+        <dataType>Apex</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <description>Hotel carousel payload returned to the GenAiFunction as c__hotelCarousel.</description>
+    </variables>
+</Flow>

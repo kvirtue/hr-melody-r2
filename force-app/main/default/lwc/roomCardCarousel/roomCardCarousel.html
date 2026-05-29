@@ -1,0 +1,51 @@
+<template>
+    <div class="room-card">
+        <!-- COMP badge overlay -->
+        <template lwc:if={isCompEligible}>
+            <div class="comp-badge">&#9733; Complimentary</div>
+        </template>
+
+        <div class="card-image-container">
+            <img src={computedImageUrl} alt={altText} class="card-image" onerror={useFallback} />
+        </div>
+
+        <div class="card-body">
+            <h3 class="room-name">{roomName}</h3>
+
+            <!-- Bed type + view as inline chips -->
+            <div class="meta-chips">
+                <template lwc:if={bedType}>
+                    <span class="meta-chip">{bedType}</span>
+                </template>
+                <template lwc:if={hasView}>
+                    <span class="meta-chip">{roomView}</span>
+                </template>
+            </div>
+
+            <p class="room-occupancy">Up to {maxOccupancy} guests</p>
+
+            <!-- Rate block -->
+            <template lwc:if={showRateBlock}>
+                <div class="rate-block">
+                    <template lwc:if={showUnityRate}>
+                        <span class="bar-rate-strike">{barRateFormatted}</span>
+                        <span class="unity-rate">{unityRateFormatted}/night</span>
+                    </template>
+                    <template lwc:else>
+                        <span class="bar-rate">{barRateFormatted}/night</span>
+                    </template>
+                    <template lwc:if={showUnityNudge}>
+                        <p class="unity-nudge">Unity members get better rates</p>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Action chips -->
+            <div class="card-actions">
+                <button class="chip chip-primary" onclick={handleBookClick}>Book This Room</button>
+                <button class="chip chip-secondary" onclick={handleDetailsClick}>Details</button>
+                <button class="chip chip-ghost" onclick={handleViewAllClick}>All Rooms</button>
+            </div>
+        </div>
+    </div>
+</template>

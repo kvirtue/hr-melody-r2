@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Outcome__c</fullName>
+    <label>Outcome</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>IBE_Handoff_Success</fullName><default>false</default><label>IBE Handoff Success</label></value>
+            <value><fullName>Escalated_Human</fullName><default>false</default><label>Escalated to Human</label></value>
+            <value><fullName>Guest_Cancelled</fullName><default>false</default><label>Guest Cancelled</label></value>
+            <value><fullName>Abandoned_Timeout</fullName><default>false</default><label>Abandoned - Timeout</label></value>
+            <value><fullName>Out_Of_Scope</fullName><default>false</default><label>Out of Scope</label></value>
+            <value><fullName>Error_Terminal</fullName><default>false</default><label>Error - Terminal</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

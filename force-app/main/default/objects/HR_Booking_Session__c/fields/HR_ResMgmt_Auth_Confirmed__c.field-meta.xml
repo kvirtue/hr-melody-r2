@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_ResMgmt_Auth_Confirmed__c</fullName>
+    <label>ResMgmt Auth Confirmed</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>Percept auth_resmgmt_confirmed. Set true when guest passes Reservation Management auth check. Gates RESMGMT_CHOICE state entry.</description>
+</CustomField>

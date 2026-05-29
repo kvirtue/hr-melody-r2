@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Property_VR004</fullName>
+    <active>true</active>
+    <description>Gates the Rocky Rodriguez / SHRSS IBE URL blocker. Prevents a property from being marked In Scope R2 without a confirmed IBE Base URL.</description>
+    <errorConditionFormula>HR_In_Scope_R2__c = TRUE &amp;&amp; ISBLANK(HR_IBE_Base_URL__c)</errorConditionFormula>
+    <errorMessage>IBE Base URL is required before a property can be marked In Scope R2. Confirm the Experience Cloud site URL with SHRSS.</errorMessage>
+</ValidationRule>

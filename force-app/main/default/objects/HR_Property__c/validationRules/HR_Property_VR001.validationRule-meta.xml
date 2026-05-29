@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Property_VR001</fullName>
+    <active>true</active>
+    <description>Children Warning Text required when Allows Children is false (Ottawa hard block; Bristol warning).</description>
+    <errorConditionFormula>HR_Allows_Children__c = FALSE &amp;&amp; ISBLANK(HR_Children_Warning_Text__c)</errorConditionFormula>
+    <errorMessage>Children Warning Text is required when Allows Children is unchecked.</errorMessage>
+</ValidationRule>

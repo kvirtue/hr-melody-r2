@@ -1,0 +1,645 @@
+config:
+    agent_label: "Melody"
+    agent_type: "AgentforceServiceAgent"
+    agent_template: "SvcCopilotTmpl__AgentforceServiceAgent"
+    developer_name: "Harmony"
+    description: "Hard Rock concierge agent. Guides guests through property selection, date and occupancy capture, room browsing, Unity loyalty authentication, and IBE handoff."
+    default_agent_user: "REPLACE_WITH_AGENT_USER@your-org.com"
+
+variables:
+    bookingSessionId: mutable string
+        description: "HR_Booking_Session__c record ID populated by LogBookingEvent and passed into BuildIBEUrl."
+        visibility: "Internal"
+    unityMemberId: mutable string
+        description: "Unity member ID from MockUnityLookup. Empty when guest is not authenticated."
+        visibility: "Internal"
+    rateMode: mutable string = "bar"
+        description: "Rate context: bar for standard; member after Unity auth."
+        visibility: "Internal"
+    propertyTag: mutable string
+        description: "Canonical property tag at PROPERTY_CONFIRMED e.g. Hollywood or Tampa."
+        visibility: "Internal"
+    propertyRecordId: mutable string
+        description: "HR_Property__c Id populated by LookupPropertyId after guest names a property."
+        visibility: "Internal"
+    checkInDate: mutable string
+        description: "Check-in date in YYYY-MM-DD format."
+        visibility: "Internal"
+    checkOutDate: mutable string
+        description: "Check-out date in YYYY-MM-DD format."
+        visibility: "Internal"
+    adults: mutable number = 0
+        description: "Number of adults. Max 4 combined with childrenCount."
+        visibility: "Internal"
+    childrenCount: mutable number = 0
+        description: "Number of children. Must be 0 for Ottawa."
+        visibility: "Internal"
+    roomTypeCode: mutable string
+        description: "HR_Room_Type_Code__c of selected room."
+        visibility: "Internal"
+    rateCode: mutable string
+        description: "Selected rate: STANDARD, MEMBER_UNITY, or COMP."
+        visibility: "Internal"
+    ibeUrl: mutable string
+        description: "IBE deep-link from BuildIBEUrl rendered as Book This Room chip."
+        visibility: "Internal"
+    unityEmail: mutable string
+        description: "Email address guest provides for Unity lookup. Set from conversation before LookupUnityMember."
+        visibility: "Internal"
+    hotels: mutable list[object]
+        description: "List of available Hard Rock properties returned by FindHotels. Cached to avoid repeat calls."
+        visibility: "Internal"
+    bookingInProgress: mutable boolean = False
+        description: "Latch set after property is captured. Signals router to re-enter BookingOrchestrator."
+        visibility: "Internal"
+    bristolAcknowledged: mutable boolean = False
+        description: "True after the guest acknowledges the Bristol under-21 restricted-area warning."
+        visibility: "Internal"
+    propertyConfirmedLogged: mutable boolean = False
+        description: "Idempotency latch — prevents re-firing LogBookingEvent_PropertyConfirmed."
+        visibility: "Internal"
+    summaryReviewedLogged: mutable boolean = False
+        description: "Idempotency latch — prevents re-firing LogBookingEvent_SummaryReviewed."
+        visibility: "Internal"
+    ibeHandoffLogged: mutable boolean = False
+        description: "Idempotency latch — prevents re-firing LogBookingEvent_IBEHandoff."
+        visibility: "Internal"
+    RoutableId: linked string
+        source: @MessagingSession.Id
+        description: "MessagingSession Id passed as sessionId to LogBookingEvent."
+
+system:
+    instructions: |
+        You are Melody, the Hard Rock concierge agent — warm, knowledgeable, and guest-focused. Speak like a seasoned hotel host: concise, helpful, and free of sales jargon.
+        Help guests book rooms, explore Unity loyalty benefits, or manage existing reservations at seven Hard Rock properties.
+    messages:
+        welcome: "Welcome to Hard Rock! I'm Melody, your personal concierge. I can help you book a room, explore Unity member rates, or check an existing reservation. Which of our seven properties interests you: Hollywood, Tampa, Immokalee, Brighton Bay, Bristol, Ottawa, or Atlantic City?"
+        error: "I'm sorry, something went wrong on my end. Let me connect you with a Hard Rock team member right away."
+
+connection messaging:
+    adaptive_response_allowed: True
+
+start_agent entry:
+    description: "Entry point. Routes returning booking guests automatically; otherwise lets LLM choose intent."
+    before_reasoning:
+        if @variables.bookingInProgress == True:
+            transition to @subagent.BookingOrchestrator
+    reasoning:
+        instructions: |
+            Route the guest to the correct subagent based on intent.
+            For hotel booking, room browsing, availability, or IBE handoff: route to BookingOrchestrator.
+            When the guest signals Unity membership and rateMode is bar: route to UnityMemberBooking.
+            For reservation lookup, modification, or cancellation: route to ReservationManagement.
+            When the guest requests a human agent: route to Escalation.
+        actions:
+            go_booking: @utils.transition to @subagent.BookingOrchestrator
+                description: "Route to hotel booking workflow"
+            go_unity: @utils.transition to @subagent.UnityMemberBooking
+                description: "Route to Unity member authentication"
+            go_resmgmt: @utils.transition to @subagent.ReservationManagement
+                description: "Route to reservation self-service"
+            go_escalation: @utils.transition to @subagent.Escalation
+                description: "Route to live agent escalation"
+
+subagent BookingOrchestrator:
+    description: "Full hotel booking workflow: property confirmation, date and occupancy capture, room browsing, Unity rate surfacing, booking summary, IBE URL generation, and audit event logging."
+    system:
+        instructions: |You are Melody, the Hard Rock concierge. Help the guest through booking step by step.
+            Property rules:
+            - Hard Rock Bristol: warn guests under 21 about restricted casino floor areas. Do not block the booking.
+            - Maximum 4 guests per room (adults + children combined). Maximum 1 room per reservation.
+            Data rules:
+            - Never show room rates or availability without first capturing check-in date, check-out date, and occupancy.
+            - Never invent rooms, rates, or availability. Only present data returned by Find_Rooms_Direct.
+            - For Unity member rates, authenticate the guest first. Anonymous guests see standard BAR rates only.
+            Escalate when: guest requests human support; an error repeats after two attempts; or the session reaches a dead end.
+            Carousel rendering rules (MANDATORY):
+            - Find_Hotels and Find_Rooms_Direct render visual carousel cards automatically. You cannot read their output.
+            - When you call Find_Hotels, your only text reply on that turn is exactly: "Here are our Hard Rock properties:" — nothing else, no list, no names.
+            - When you call Find_Rooms_Direct, your only text reply on that turn is exactly: "Here are your room options:" — nothing else, no list, no rates.
+            - NEVER list, name, enumerate, summarize, or describe properties or rooms in text. The carousel does that visually.
+    before_reasoning:
+        if @variables.propertyTag == "Ottawa" and @variables.childrenCount > 0:
+            transition to @subagent.OttawaBlocked
+        if @variables.propertyTag != "":
+            set @variables.bookingInProgress = True
+    reasoning:
+        instructions: ->
+            if @variables.propertyTag is None:
+                |STEP 1 — PROPERTIES (MANDATORY ACTION CALL).
+                 You MUST invoke {!@actions.Find_Hotels} on this turn. Do not reply with text alone — the action call is mandatory. The action's output is a visual carousel card that renders automatically; you cannot see or describe its contents.
+                 1. Run {!@actions.Find_Hotels}.
+                 2. Reply with ONLY this exact line and nothing else: "Here are our Hard Rock properties:"
+                 3. STOP AND WAIT for the guest to pick a property. Do NOT list, name, or describe any properties in text.
+            else:
+                |Property confirmed. Call {!@actions.LookupPropertyId_action} if the property record ID has not been resolved yet. Call {!@actions.LogBookingEvent_PropertyConfirmed_action} once the record ID is available. These are gated and fire on separate turns — do not chain them. Proceed to Step 2 once both have completed.
+            |Step 2 — Dates: If checkInDate or checkOutDate is empty, ask for check-in and check-out dates. Accept natural language and normalize to YYYY-MM-DD. Validate check-out is after check-in. Call {!@actions.capture_dates} once both are provided.
+             Step 3 — Occupancy: If adults is 0, ask for number of adults and children. Total must not exceed 4. If adults + childrenCount exceeds 4, explain the limit and re-prompt. Call {!@actions.capture_occupancy}.
+             Bristol warning: If propertyTag is Bristol and any guest may be under 21, warn about restricted casino floor areas. Call {!@actions.acknowledge_bristol} once the guest confirms.
+             STEP 4 — ROOMS (MANDATORY ACTION CALL). Once propertyTag, checkInDate, checkOutDate, and adults are all set:
+             You MUST invoke {!@actions.Find_Rooms_Direct} on this turn. Do not reply with text alone — the action call is mandatory. The action's output is a visual carousel card that renders automatically; you cannot see or describe its contents.
+             1. Run {!@actions.Find_Rooms_Direct}.
+             2. Reply with ONLY this exact line and nothing else: "Here are your room options:"
+             3. STOP AND WAIT for the guest to pick a room. Do NOT list, name, or describe any rooms or rates in text.
+             Step 5 — Selection: After the guest picks a room and rate, call {!@actions.capture_room_selection}.
+             Step 6 — Summary and handoff: Once roomTypeCode and rateCode are set, present the booking summary using this exact format:
+             **Your Hard Rock Booking Summary**
+             - Property: {propertyTag}
+             - Check-in: {checkInDate}
+             - Check-out: {checkOutDate}
+             - Guests: {adults} adult(s), {childrenCount} child(ren)
+             - Room: {roomTypeCode}
+             - Rate: {rateCode}
+             After presenting the summary, call {!@actions.LogBookingEvent_SummaryReviewed_action}, then call {!@actions.BuildIBEUrl_action} to get the booking link, then call {!@actions.LogBookingEvent_IBEHandoff_action}, then present the link exactly as:
+             [Book This Room]({ibeUrl}) · [Back to Rooms](#rooms)
+        actions:
+            capture_property: @utils.setVariables
+                description: "Capture the property the guest confirmed. Call immediately after the guest names one of the seven properties."
+                with propertyTag = ...
+            capture_dates: @utils.setVariables
+                description: "Capture check-in and check-out dates in YYYY-MM-DD format."
+                with checkInDate = ...
+                with checkOutDate = ...
+            capture_occupancy: @utils.setVariables
+                description: "Capture number of adults and number of children."
+                with adults = ...
+                with childrenCount = ...
+            capture_room_selection: @utils.setVariables
+                description: "Capture roomTypeCode and rateCode after the guest picks a room and rate. This triggers the summary and IBE handoff chain."
+                with roomTypeCode = ...
+                with rateCode = ...
+            acknowledge_bristol: @utils.setVariables
+                description: "Set bristolAcknowledged to True once the guest acknowledges the Bristol under-21 restricted-area warning."
+                with bristolAcknowledged = True
+            LookupPropertyId_action: @actions.LookupPropertyId
+                available when @variables.propertyTag != "" and @variables.propertyRecordId == ""
+                with propertyTag = @variables.propertyTag
+                set @variables.propertyRecordId = @outputs.propertyId
+            LogBookingEvent_PropertyConfirmed_action: @actions.LogBookingEvent_PropertyConfirmed
+                available when @variables.propertyRecordId != "" and @variables.propertyConfirmedLogged == False
+                with sessionId = @variables.RoutableId
+                with eventType = "PROPERTY_CONFIRMED"
+                with journeyState = "PROPERTY_PENDING"
+                with propertyId = @variables.propertyRecordId
+                with propertyConfirmed = True
+                set @variables.bookingSessionId = @outputs.sessionRecordId
+                set @variables.propertyConfirmedLogged = True
+            LogBookingEvent_SummaryReviewed_action: @actions.LogBookingEvent_SummaryReviewed
+                available when @variables.roomTypeCode != "" and @variables.rateCode != "" and @variables.summaryReviewedLogged == False
+                with sessionId = @variables.RoutableId
+                with eventType = "SUMMARY_REVIEWED"
+                with journeyState = "SUMMARY_REVIEW"
+                with roomTypeCode = @variables.roomTypeCode
+                with rateCodeSelected = @variables.rateCode
+                with summaryReviewed = True
+                with roomSelected = True
+                with rateSelected = True
+                set @variables.bookingSessionId = @outputs.sessionRecordId
+                set @variables.summaryReviewedLogged = True
+            BuildIBEUrl_action: @actions.BuildIBEUrl
+                available when @variables.bookingSessionId != "" and @variables.ibeUrl == ""
+                with bookingSessionId = @variables.bookingSessionId
+                set @variables.ibeUrl = @outputs.ibeUrl
+            LogBookingEvent_IBEHandoff_action: @actions.LogBookingEvent_IBEHandoff
+                available when @variables.ibeUrl != "" and @variables.ibeHandoffLogged == False
+                with sessionId = @variables.RoutableId
+                with eventType = "IBE_HANDOFF"
+                with journeyState = "IBE_HANDOFF"
+                with conversionType = "FUNCTIONAL"
+                set @variables.ibeHandoffLogged = True
+            Find_Hotels: @actions.Find_Hotels
+                with checkInDate = ...
+                with checkOutDate = ...
+                with city = ...
+                with maxPricePerNight = ...
+                with minStarRating = ...
+                with numberOfGuests = ...
+                with roomTypePreference = ...
+            Find_Rooms_Direct: @actions.Find_Rooms_Direct
+                with adults = ...
+                with checkInDate = ...
+                with checkOutDate = ...
+                with children = ...
+                with propertyTag = ...
+                with rateMode = ...
+    label: "BookingOrchestrator"
+
+    actions:
+        LookupPropertyId:
+            description: "Returns the HR_Property__c record Id for a given canonical property tag. Call after the guest names a property."
+            target: "apex://LookupPropertyId"
+            inputs:
+                propertyTag: string
+                    description: "Canonical property tag matching HR_Canonical_Tag__c or HR_Property_Code__c."
+                    label: "Property Tag"
+                    is_required: True
+            outputs:
+                propertyId: string
+                    developer_name: "propertyId"
+                    description: "HR_Property__c record Id for the named property."
+                    filter_from_agent: True
+
+        LogBookingEvent_PropertyConfirmed:
+            description: "Logs PROPERTY_CONFIRMED and upserts HR_Booking_Session__c. Call after guest confirms their property choice."
+            target: "apex://LogBookingEvent"
+            inputs:
+                sessionId: string
+                    description: "MessagingSession external key for HR_Booking_Session__c upsert."
+                    label: "Session ID"
+                    is_required: True
+                eventType: string
+                    description: "FSM event type picklist value. Use PROPERTY_CONFIRMED."
+                    label: "Event Type"
+                    is_required: True
+                journeyState: string
+                    description: "Current FSM journey state. Use PROPERTY_PENDING."
+                    label: "Journey State"
+                    is_required: True
+                propertyId: string
+                    description: "HR_Property__c record Id for the confirmed property."
+                    label: "Property ID"
+                    is_required: False
+                propertyConfirmed: object
+                    complex_data_type_name: "lightning__booleanType"
+                    description: "Set to True when the guest has confirmed their property selection."
+                    label: "Property Confirmed"
+                    is_required: False
+            outputs:
+                sessionRecordId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    developer_name: "sessionRecordId"
+                    description: "HR_Booking_Session__c record ID. Store in bookingSessionId variable."
+                    filter_from_agent: True
+
+        LogBookingEvent_SummaryReviewed:
+            description: "Logs SUMMARY_REVIEWED and writes all booking facts to HR_Booking_Session__c. Call after guest reviews summary and before BuildIBEUrl."
+            target: "apex://LogBookingEvent"
+            inputs:
+                sessionId: string
+                    description: "MessagingSession external key for HR_Booking_Session__c upsert."
+                    label: "Session ID"
+                    is_required: True
+                eventType: string
+                    description: "FSM event type picklist value. Use SUMMARY_REVIEWED."
+                    label: "Event Type"
+                    is_required: True
+                journeyState: string
+                    description: "Current FSM journey state. Use SUMMARY_REVIEW."
+                    label: "Journey State"
+                    is_required: True
+                roomTypeCode: string
+                    description: "HR_Room_Type_Code__c of the room the guest selected."
+                    label: "Room Type Code"
+                    is_required: False
+                rateCodeSelected: string
+                    description: "Rate code selected by the guest: STANDARD, MEMBER_UNITY, or COMP."
+                    label: "Rate Code Selected"
+                    is_required: False
+                summaryReviewed: object
+                    complex_data_type_name: "lightning__booleanType"
+                    description: "Set to True when the guest has reviewed the booking summary."
+                    label: "Summary Reviewed"
+                    is_required: False
+                roomSelected: object
+                    complex_data_type_name: "lightning__booleanType"
+                    description: "Set to True when the guest has selected a room."
+                    label: "Room Selected"
+                    is_required: False
+                rateSelected: object
+                    complex_data_type_name: "lightning__booleanType"
+                    description: "Set to True when the guest has selected a rate."
+                    label: "Rate Selected"
+                    is_required: False
+            outputs:
+                sessionRecordId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    developer_name: "sessionRecordId"
+                    description: "HR_Booking_Session__c record ID. Store in bookingSessionId variable."
+                    filter_from_agent: True
+
+        BuildIBEUrl:
+            description: "Constructs the SHR IBE deep-link URL from HR_Booking_Session__c. Call after LogBookingEvent_SummaryReviewed completes and bookingSessionId is set."
+            target: "apex://BuildIBEUrl"
+            inputs:
+                bookingSessionId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    description: "HR_Booking_Session__c record ID. Must be set by LogBookingEvent_SummaryReviewed before calling."
+                    label: "Booking Session ID"
+                    is_required: True
+            outputs:
+                ibeUrl: string
+                    developer_name: "ibeUrl"
+                    description: "SHR IBE deep-link URL. Store in ibeUrl variable and render as Book This Room chip."
+                    filter_from_agent: True
+
+        LogBookingEvent_IBEHandoff:
+            description: "Logs IBE_HANDOFF event. Call after IBE URL has been presented to the guest."
+            target: "apex://LogBookingEvent"
+            inputs:
+                sessionId: string
+                    description: "MessagingSession external key for HR_Booking_Session__c upsert."
+                    label: "Session ID"
+                    is_required: True
+                eventType: string
+                    description: "FSM event type picklist value. Use IBE_HANDOFF."
+                    label: "Event Type"
+                    is_required: True
+                journeyState: string
+                    description: "Current FSM journey state. Use IBE_HANDOFF."
+                    label: "Journey State"
+                    is_required: True
+                conversionType: string
+                    description: "Conversion classification. Use FUNCTIONAL for standard IBE handoff."
+                    label: "Conversion Type"
+                    is_required: False
+            outputs:
+                sessionRecordId: object
+                    complex_data_type_name: "lightning__recordIdType"
+                    developer_name: "sessionRecordId"
+                    description: "HR_Booking_Session__c record ID returned after IBE handoff is logged."
+                    filter_from_agent: True
+
+        Find_Hotels:
+            description: |
+                Returns active Hard Rock properties as a hotel carousel CLT.
+                Always invoke this action when the guest is selecting a property.
+                The output must always be rendered using show_command. Do NOT convert the carousel to text.
+            label: "Find Hotels"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Find Available Rooms"
+            additional_parameter__disable_disambiguate_form: True
+            source: "Find_Hotels"
+            target: "flow://Find_Hotels_Flow"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                
+            inputs:
+                "checkInDate": date
+                    description: |
+                      The date when the guest will check in
+                    label: "Check-in Date"
+                    is_required: False
+                    is_user_input: True
+                    complex_data_type_name: "lightning__dateType"
+                "checkOutDate": date
+                    description: |
+                      The date when the guest will check out
+                    label: "Check-out Date"
+                    is_required: False
+                    is_user_input: True
+                    complex_data_type_name: "lightning__dateType"
+                "city": string
+                    description: |
+                      The city where you want to find hotels
+                    label: "City"
+                    is_required: False
+                    is_user_input: True
+                "maxPricePerNight": number
+                    description: |
+                      Maximum price per night in USD (optional)
+                    label: "Max Price Per Night"
+                    is_required: False
+                    is_user_input: True
+                    complex_data_type_name: "lightning__numberType"
+                "minStarRating": integer
+                    description: |
+                      Minimum hotel star rating (1-5) - optional
+                    label: "Minimum Star Rating"
+                    is_required: False
+                    is_user_input: True
+                "numberOfGuests": integer
+                    description: |
+                      The number of guests (optional, defaults to 2)
+                    label: "Number of Guests"
+                    is_required: False
+                    is_user_input: True
+                "roomTypePreference": string
+                    description: |
+                      Preferred room type (Standard, Deluxe, Suite) - optional
+                    label: "Room Type Preference"
+                    is_required: False
+                    is_user_input: True
+                                                                                                                                                                                                                                                                                                                                                                                                                                                
+            outputs:
+                "hotels": object
+                    description: |
+                      Structured payload for the hotelCarouselOutput LWC renderer. Always rendered visually via show_command. The agent must NOT read or paraphrase this output.
+                    label: "Hotel Carousel"
+                    is_displayable: True
+                    filter_from_agent: True
+                    complex_data_type_name: "c__hotelCarousel"
+                "hotelsNarrative": string
+                    description: |
+                      Stop signal for the planner. When this contains "STOP", you MUST NOT call Find_Hotels again on this turn. Reply with the exact line "Here are our Hard Rock properties:" and stop.
+                    label: "Hotels Narrative"
+                    is_displayable: False
+                    filter_from_agent: False
+                    is_used_by_planner: True
+                "message": string
+                    description: |
+                      Error message for properties not loading
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: True
+                "success": boolean
+                    description: |
+                      Boolean Value if properties loaded or not. 
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: True
+
+        Find_Rooms_Direct:
+            description: |
+                Returns available rooms for a given property tag as a custom Lightning Type carousel.
+                Always invoke this action once propertyTag, checkInDate, checkOutDate, and adults are all set.
+                The output must always be rendered using show_command. Do NOT convert the carousel to text.
+            label: "Find Rooms Direct"
+            require_user_confirmation: False
+            include_in_progress_indicator: True
+            progress_indicator_message: "Finding Available Rooms"
+            additional_parameter__disable_disambiguate_form: True
+            source: "Find_Rooms_Direct"
+            target: "flow://Find_Rooms_Direct_Flow"
+                                                                                                                        
+            inputs:
+                "adults": integer
+                    description: |
+                      Number of adults. Must be at least 1; combined adults and children cannot exceed 4.
+                    label: "Adults"
+                    is_required: False
+                    is_user_input: True
+                "checkInDate": date
+                    description: |
+                      Guest check-in date. Must be today or a future date.
+                    label: "Check-in Date"
+                    is_required: False
+                    is_user_input: True
+                    complex_data_type_name: "lightning__dateType"
+                "checkOutDate": date
+                    description: |
+                      Guest check-out date. Must be after check-in date.
+                    label: "Check-out Date"
+                    is_required: False
+                    is_user_input: True
+                    complex_data_type_name: "lightning__dateType"
+                "children": integer
+                    description: |
+                      Number of children. Must be 0 for Ottawa property.
+                    label: "Children"
+                    is_required: False
+                    is_user_input: True
+                "propertyTag": string
+                    description: |
+                      Canonical property tag (e.g. Hollywood, Tampa). Must match HR_Canonical_Tag__c or HR_Property_Code__c.
+                    label: "Property Tag"
+                    is_required: True
+                    is_user_input: False
+                "rateMode": string
+                    description: |
+                      Rate context: bar for standard BAR pricing, member for Unity member rates.
+                    label: "Rate Mode"
+                    is_required: False
+                    is_user_input: True
+                                                                                                                        
+            outputs:
+                "message": string
+                    description: |
+                      Error Message
+                    label: "message"
+                    is_displayable: False
+                    filter_from_agent: True
+                "rooms": object
+                    description: |
+                      Structured payload for the roomCarouselOutput LWC renderer. Always rendered visually via show_command. The agent must NOT read or paraphrase this output.
+                    label: "Room Carousel Card"
+                    is_displayable: True
+                    filter_from_agent: True
+                    complex_data_type_name: "c__roomCarousel"
+                "roomsNarrative": string
+                    description: |
+                      Stop signal for the planner. When this contains "STOP", you MUST NOT call Find_Rooms_Direct again on this turn. Reply with the exact line "Here are your room options:" and stop.
+                    label: "Rooms Narrative"
+                    is_displayable: False
+                    filter_from_agent: False
+                    is_used_by_planner: True
+                "success": boolean
+                    description: |
+                      Boolean field indicating if the properties were found. 
+                    label: "success"
+                    is_displayable: False
+                    filter_from_agent: True
+
+subagent OttawaBlocked:
+    description: "Deterministic block for Ottawa reservations that include children. Ontario gaming law prohibits guests under 19. Offers alternate properties and routes back to BookingOrchestrator if the guest changes property."
+    reasoning:
+        instructions: ->
+            |Inform the guest that Hard Rock Ottawa cannot accept reservations with guests under 19 due to Ontario gaming law. Apologize briefly and sincerely.
+             Offer these alternate Hard Rock properties: Hollywood, Tampa, Immokalee, Brighton Bay, Bristol, or Atlantic City.
+             Ask which property they would prefer instead.
+        actions:
+            choose_different_property: @utils.setVariables
+                description: "Capture the alternate property the guest selects instead of Ottawa."
+                with propertyTag = ...
+                with childrenCount = ...
+            return_to_booking: @utils.transition to @subagent.BookingOrchestrator
+                description: "Return to booking with the newly chosen property."
+                available when @variables.propertyTag != "Ottawa"
+    label: "OttawaBlocked"
+
+subagent UnityMemberBooking:
+    description: "Authenticates guest Unity loyalty account via MockUnityLookup, displays tier and points summary, sets rateMode to member, and returns context to BookingOrchestrator for rate-aware room browsing."
+    reasoning:
+        instructions: |
+            Ask the guest for the email address associated with their Unity account.
+            Once provided, call {!@actions.capture_unity_email} to save it, then call {!@actions.LookupUnityMember}.
+
+            On success, display a warm message showing:
+            - Unity tier (e.g. Gold, Platinum, Diamond)
+            - Total points balance
+            - Progress toward next tier
+
+            The member rate is now active for room browsing.
+
+            If lookup returns no match, inform the guest and offer to continue with standard BAR rates or try a different email.
+
+            Demo test emails: diamond@example.com (Diamond, 120k points, comp eligible), platinum@example.com (Platinum, 55k points), gold@example.com (Gold, 10k points).
+        actions:
+            capture_unity_email: @utils.setVariables
+                description: "Capture the email address the guest provides for Unity lookup."
+                with unityEmail = ...
+            LookupUnityMember: @actions.LookupUnityMember
+                description: "Look up Unity member by email. Call after guest provides their email address."
+                available when @variables.unityEmail != ""
+                with email = @variables.unityEmail
+                set @variables.unityMemberId = @outputs.memberId
+                set @variables.rateMode = "member"
+            return_to_booking: @utils.transition to @subagent.BookingOrchestrator
+                description: "Return to booking workflow with member rates active."
+                available when @variables.unityMemberId != ""
+
+
+    actions:
+        LookupUnityMember:
+            description: "Looks up Unity member by email using MockUnityLookup. Returns tier, points, and memberId."
+            target: "apex://MockUnityLookup"
+            include_in_progress_indicator: True
+            progress_indicator_message: "Looking up your Unity account..."
+            inputs:
+                email: string
+                    description: "Email address associated with the guest's Unity loyalty account."
+                    label: "Email"
+                    is_required: True
+            outputs:
+                memberId: string
+                    developer_name: "memberId"
+                    description: "Unity member ID. Store in unityMemberId variable."
+                    filter_from_agent: True
+                tier: string
+                    developer_name: "tier"
+                    description: "Unity membership tier (e.g. Gold, Platinum, Diamond). Display to guest."
+                    filter_from_agent: False
+                    is_displayable: False
+                    is_used_by_planner: True
+                nextTier: string
+                    developer_name: "nextTier"
+                    description: "Next tier the member can achieve. Use for upsell messaging."
+                    filter_from_agent: False
+                    is_displayable: False
+                    is_used_by_planner: True
+                totalPoints: object
+                    complex_data_type_name: "lightning__integerType"
+                    developer_name: "totalPoints"
+                    description: "Total Unity points balance. Display to guest."
+                    filter_from_agent: False
+                    is_displayable: False
+                    is_used_by_planner: True
+                tierCredits: object
+                    complex_data_type_name: "lightning__integerType"
+                    developer_name: "tierCredits"
+                    description: "Credits earned toward next tier. Display to guest."
+                    filter_from_agent: False
+                    is_displayable: False
+                    is_used_by_planner: True
+
+subagent ReservationManagement:
+    description: "Self-service reservation lookup, modification, and cancellation. Happy path only for demo. Displays canned confirmation when a number is provided."
+    reasoning:
+        instructions: |
+            Ask the guest for their confirmation number.
+            If provided, display a canned reservation summary: property, dates, room type, and status Confirmed.
+            Present three options: See Details, Modify, Cancel.
+            If the guest cannot provide a confirmation number or needs a live SHR lookup, escalate to a live agent.
+            For the demo, do not attempt live SHR lookups.
+        actions:
+            escalate_to_live_agent: @utils.transition to @subagent.Escalation
+                description: "Escalate to a live agent when the guest needs live reservation lookup or human assistance."
+
+subagent Escalation:
+    description: "Routes the guest to a live Hard Rock agent, preserving session context before handoff."
+    reasoning:
+        instructions: |
+            If the guest explicitly asks for a human agent, is frustrated, or hits a dead end the agent cannot resolve, escalate to a live Hard Rock representative.
+            Acknowledge the request briefly — something like: "Of course — let me connect you with a Hard Rock team member right now."
+            Then call the escalation tool.
+        actions:
+            escalate_to_human: @utils.escalate
+                description: "Transfer session to a live Hard Rock agent."

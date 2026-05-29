@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_IBE_Base_URL__c</fullName>
+    <label>IBE Base URL</label>
+    <type>Url</type>
+    <required>false</required>
+    <description>Experience Cloud site page for IBE handoff deep-link. PLACEHOLDER: https://[ExperienceSiteURL]/rooms — confirm with Rocky Rodriguez / SHRSS before go-live. VR004 blocks In Scope R2 = true if this is blank.</description>
+</CustomField>

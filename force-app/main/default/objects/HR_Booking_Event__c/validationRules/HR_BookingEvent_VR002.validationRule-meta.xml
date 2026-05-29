@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingEvent_VR002</fullName>
+    <active>true</active>
+    <description>CSAT Score must be 1-5 when populated.</description>
+    <errorConditionFormula>NOT(ISBLANK(HR_CSAT_Score__c)) &amp;&amp; (HR_CSAT_Score__c &lt; 1 || HR_CSAT_Score__c &gt; 5)</errorConditionFormula>
+    <errorMessage>CSAT Score must be between 1 and 5.</errorMessage>
+    <errorDisplayField>HR_CSAT_Score__c</errorDisplayField>
+</ValidationRule>

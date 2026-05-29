@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_SHR_Hotel_ID__c</fullName>
+    <label>SHR Hotel ID</label>
+    <type>Text</type>
+    <length>50</length>
+    <required>false</required>
+    <description>SHR Windsurfer hotel identifier used in IBE URL and SHR API calls. OPEN — format and values TBD; flagged by Rocky Rodriguez (SHRSS). Leave blank in seed data until confirmed.</description>
+</CustomField>

@@ -1,0 +1,20 @@
+<template>
+    <div class="carousel-container">
+        <button class="nav-btn prev" onclick={handlePrevious} disabled={isFirstSlide}>&#8249;</button>
+        <div class="carousel-track-wrapper">
+            <div class="carousel-track" style={trackStyle}>
+                <template for:each={slides} for:item="slide">
+                    <div key={slide.index} class="carousel-slide">
+                        <c-room-card-carousel room={slide.room} onbook={handleBook} ondetails={handleDetails} onviewall={handleViewAll}></c-room-card-carousel>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <button class="nav-btn next" onclick={handleNext} disabled={isLastSlide}>&#8250;</button>
+    </div>
+    <div class="dots-container">
+        <template for:each={dots} for:item="dot">
+            <button key={dot.index} class={dot.className} data-dot-index={dot.index} onclick={handleDotClick} aria-label={dot.ariaLabel}></button>
+        </template>
+    </div>
+</template>

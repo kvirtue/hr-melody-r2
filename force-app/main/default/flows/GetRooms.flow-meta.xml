@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Returns HR_Room__c records for a given property, optionally filtered by bed type and/or minimum occupancy. Sorted by HR_Sort_Rank__c ASC. Backs the Get_Rooms_No_Rate and Get_Rooms_With_Rate Agentforce actions. Token conservation: returns 7 fields only per melody-token-conservation rule.</description>
+    <label>GetRooms</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Active</status>
+    <interviewLabel>GetRooms {!$Flow.CurrentDateTime}</interviewLabel>
+
+    <!-- ── Input variables ───────────────────────────────────────────────── -->
+    <variables>
+        <name>propertyId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>HR_Property__c.Id — required.</description>
+    </variables>
+    <variables>
+        <name>bedType</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Optional bed type filter (King, Queen, Twin).</description>
+    </variables>
+    <variables>
+        <name>minOccupancy</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Optional minimum occupancy filter.</description>
+    </variables>
+
+    <!-- ── Output variable ───────────────────────────────────────────────── -->
+    <variables>
+        <name>rooms</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <objectType>HR_Room__c</objectType>
+    </variables>
+
+    <!-- ── Start ──────────────────────────────────────────────────────────── -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Check_BedType_Provided</targetReference>
+        </connector>
+    </start>
+
+    <!-- ── Decision: is bedType provided? ────────────────────────────────── -->
+    <decisions>
+        <name>Check_BedType_Provided</name>
+        <label>Bed Type Provided?</label>
+        <locationX>176</locationX>
+        <locationY>176</locationY>
+        <defaultConnector>
+            <targetReference>Check_Occupancy_Provided</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>BedType_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>bedType</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Occupancy_With_BedType</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+
+    <!-- ── Decision: occupancy filter with bedType? ───────────────────────── -->
+    <decisions>
+        <name>Check_Occupancy_With_BedType</name>
+        <label>Min Occupancy Also Provided? (with bed type)</label>
+        <locationX>396</locationX>
+        <locationY>296</locationY>
+        <defaultConnector>
+            <targetReference>Get_Rooms_BedType_Only</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Occ_With_BedType_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>minOccupancy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Rooms_BedType_And_Occupancy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+
+    <!-- ── Decision: occupancy only (no bedType)? ────────────────────────── -->
+    <decisions>
+        <name>Check_Occupancy_Provided</name>
+        <label>Min Occupancy Provided? (no bed type)</label>
+        <locationX>176</locationX>
+        <locationY>296</locationY>
+        <defaultConnector>
+            <targetReference>Get_Rooms_All</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Occ_Only_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>minOccupancy</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Rooms_Occupancy_Only</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+
+    <!-- ── Get Records: all active rooms for property ─────────────────────── -->
+    <recordLookups>
+        <name>Get_Rooms_All</name>
+        <label>Get Rooms (no filters)</label>
+        <locationX>176</locationX>
+        <locationY>416</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <filterLogic>AND</filterLogic>
+        <filters>
+            <field>HR_Property__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>propertyId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Active__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>HR_Room__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>HR_Room_Type_Code__c</queriedFields>
+        <queriedFields>HR_Bed_Type__c</queriedFields>
+        <queriedFields>HR_View__c</queriedFields>
+        <queriedFields>HR_Max_Occupancy__c</queriedFields>
+        <queriedFields>HR_Sort_Rank__c</queriedFields>
+        <queriedFields>HR_Image_URL__c</queriedFields>
+        <sortField>HR_Sort_Rank__c</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+        <outputReference>rooms</outputReference>
+    </recordLookups>
+
+    <!-- ── Get Records: bed type only ────────────────────────────────────── -->
+    <recordLookups>
+        <name>Get_Rooms_BedType_Only</name>
+        <label>Get Rooms (bed type filter only)</label>
+        <locationX>396</locationX>
+        <locationY>416</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <filterLogic>AND</filterLogic>
+        <filters>
+            <field>HR_Property__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>propertyId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Active__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Bed_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>bedType</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>HR_Room__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>HR_Room_Type_Code__c</queriedFields>
+        <queriedFields>HR_Bed_Type__c</queriedFields>
+        <queriedFields>HR_View__c</queriedFields>
+        <queriedFields>HR_Max_Occupancy__c</queriedFields>
+        <queriedFields>HR_Sort_Rank__c</queriedFields>
+        <queriedFields>HR_Image_URL__c</queriedFields>
+        <sortField>HR_Sort_Rank__c</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+        <outputReference>rooms</outputReference>
+    </recordLookups>
+
+    <!-- ── Get Records: occupancy only ───────────────────────────────────── -->
+    <recordLookups>
+        <name>Get_Rooms_Occupancy_Only</name>
+        <label>Get Rooms (occupancy filter only)</label>
+        <locationX>176</locationX>
+        <locationY>536</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <filterLogic>AND</filterLogic>
+        <filters>
+            <field>HR_Property__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>propertyId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Active__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Max_Occupancy__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>minOccupancy</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>HR_Room__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>HR_Room_Type_Code__c</queriedFields>
+        <queriedFields>HR_Bed_Type__c</queriedFields>
+        <queriedFields>HR_View__c</queriedFields>
+        <queriedFields>HR_Max_Occupancy__c</queriedFields>
+        <queriedFields>HR_Sort_Rank__c</queriedFields>
+        <queriedFields>HR_Image_URL__c</queriedFields>
+        <sortField>HR_Sort_Rank__c</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+        <outputReference>rooms</outputReference>
+    </recordLookups>
+
+    <!-- ── Get Records: bed type AND occupancy ────────────────────────────── -->
+    <recordLookups>
+        <name>Get_Rooms_BedType_And_Occupancy</name>
+        <label>Get Rooms (bed type + occupancy)</label>
+        <locationX>616</locationX>
+        <locationY>416</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <filterLogic>AND</filterLogic>
+        <filters>
+            <field>HR_Property__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>propertyId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Active__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Bed_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>bedType</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HR_Max_Occupancy__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>minOccupancy</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>HR_Room__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>HR_Room_Type_Code__c</queriedFields>
+        <queriedFields>HR_Bed_Type__c</queriedFields>
+        <queriedFields>HR_View__c</queriedFields>
+        <queriedFields>HR_Max_Occupancy__c</queriedFields>
+        <queriedFields>HR_Sort_Rank__c</queriedFields>
+        <queriedFields>HR_Image_URL__c</queriedFields>
+        <sortField>HR_Sort_Rank__c</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+        <outputReference>rooms</outputReference>
+    </recordLookups>
+
+</Flow>

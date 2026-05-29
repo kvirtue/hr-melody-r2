@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Children_Warning_Text__c</fullName>
+    <label>Children Warning Text</label>
+    <type>LongTextArea</type>
+    <length>500</length>
+    <visibleLines>4</visibleLines>
+    <required>false</required>
+    <description>Displayed when children are in party. Required when HR_Allows_Children__c = false (VR001). Bristol: casino floor warning. Ottawa: hard block message.</description>
+</CustomField>

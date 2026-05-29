@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingEvent_VR003</fullName>
+    <active>true</active>
+    <description>Error Code required on ERROR events.</description>
+    <errorConditionFormula>ISPICKVAL(HR_Event_Type__c, "ERROR") &amp;&amp; ISBLANK(HR_Error_Code__c)</errorConditionFormula>
+    <errorMessage>Error Code is required for ERROR events.</errorMessage>
+    <errorDisplayField>HR_Error_Code__c</errorDisplayField>
+</ValidationRule>

@@ -1,0 +1,185 @@
+/* Hard Rock Hotel Card — SLDS 2 token pass */
+:host {
+    --hr-gold: var(--slds-g-color-brand-base-40, #C9A14A);
+    --hr-black: var(--slds-g-color-neutral-base-100, #000000);
+    --hr-surface: var(--slds-g-color-neutral-base-95, #1A1A1A);
+    --hr-text: var(--slds-g-color-neutral-base-10, #FFFFFF);
+    --hr-text-weak: var(--slds-g-color-neutral-base-50, #AAAAAA);
+    --hr-radius: var(--slds-g-radius-border-4, 12px);
+    --hr-radius-sm: var(--slds-g-radius-border-2, 6px);
+    --hr-shadow: var(--slds-g-shadow-2, 0 4px 12px rgba(0, 0, 0, 0.6));
+    --hr-shadow-hover: var(--slds-g-shadow-4, 0 8px 24px rgba(201, 161, 74, 0.25));
+}
+
+.hr-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--hr-black);
+    border: 1px solid var(--hr-gold);
+    border-radius: var(--hr-radius);
+    overflow: hidden;
+    box-shadow: var(--hr-shadow);
+    height: 100%;
+    width: 100%;
+    max-width: 500px;
+    max-height: 620px;
+    margin: 0 auto;
+    transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.hr-card:hover {
+    box-shadow: var(--hr-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.image-wrap {
+    position: relative;
+    background: var(--hr-surface);
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    max-height: 260px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    transition: transform 0.3s ease;
+}
+
+.hr-card:hover .image-wrap img {
+    transform: scale(1.03);
+}
+
+.star-badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: rgba(0, 0, 0, 0.8);
+    color: var(--hr-text);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--hr-radius-sm);
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    backdrop-filter: blur(4px);
+}
+
+.star {
+    color: var(--hr-gold);
+}
+
+/* Unity chip badge */
+.unity-chip {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: linear-gradient(135deg, var(--hr-gold), #A0792E);
+    color: var(--hr-black);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--hr-radius-sm);
+    text-transform: uppercase;
+}
+
+.content {
+    padding: 1rem;
+    display: grid;
+    gap: 0.5rem;
+    background-color: var(--hr-surface);
+    flex: 1;
+}
+
+.name {
+    font-size: 1.05rem;
+    line-height: 1.3rem;
+    margin: 0;
+    font-weight: 700;
+    color: var(--hr-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-wrap: break-word;
+    letter-spacing: 0.01em;
+}
+
+.address {
+    display: flex;
+    gap: 0.35rem;
+    color: var(--hr-text-weak);
+    font-size: 0.825rem;
+    align-items: flex-start;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.addr-text {
+    flex: 1;
+    min-width: 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.rooms {
+    color: var(--hr-text-weak);
+    font-size: 0.875rem;
+}
+
+.rooms .label {
+    color: var(--hr-gold);
+    margin-right: 0.25rem;
+    font-weight: 600;
+}
+
+.actions {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 1.1rem;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid var(--hr-gold);
+    min-height: 2.25rem;
+    letter-spacing: 0.02em;
+}
+
+.pill-btn--primary {
+    background-color: var(--hr-gold);
+    color: var(--hr-black);
+}
+
+.pill-btn--primary:hover {
+    background-color: #DEB86A;
+    border-color: #DEB86A;
+    box-shadow: 0 2px 8px rgba(201, 161, 74, 0.4);
+}
+
+.pill-btn--secondary {
+    background-color: transparent;
+    color: var(--hr-gold);
+}
+
+.pill-btn--secondary:hover {
+    background-color: rgba(201, 161, 74, 0.1);
+    border-color: var(--hr-gold);
+}

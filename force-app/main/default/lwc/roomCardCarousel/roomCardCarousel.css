@@ -1,0 +1,194 @@
+/* Hard Rock Room Card — SLDS 2 token pass */
+:host {
+    --hr-gold: var(--slds-g-color-brand-base-40, #C9A14A);
+    --hr-black: var(--slds-g-color-neutral-base-100, #000000);
+    --hr-surface: var(--slds-g-color-neutral-base-95, #1A1A1A);
+    --hr-text: var(--slds-g-color-neutral-base-10, #FFFFFF);
+    --hr-text-weak: var(--slds-g-color-neutral-base-50, #AAAAAA);
+    --hr-radius: var(--slds-g-radius-border-4, 12px);
+    --hr-radius-sm: var(--slds-g-radius-border-2, 6px);
+    --hr-shadow: var(--slds-g-shadow-2, 0 4px 12px rgba(0, 0, 0, 0.6));
+    --hr-shadow-hover: var(--slds-g-shadow-4, 0 8px 24px rgba(201, 161, 74, 0.2));
+}
+
+.room-card {
+    position: relative;
+    background-color: var(--hr-surface);
+    border: 1px solid rgba(201, 161, 74, 0.2);
+    border-radius: var(--hr-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-shadow: var(--hr-shadow);
+    transition: box-shadow 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
+}
+
+.room-card:hover {
+    box-shadow: var(--hr-shadow-hover);
+    border-color: var(--hr-gold);
+    transform: translateY(-2px);
+}
+
+.comp-badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: linear-gradient(135deg, var(--hr-gold), #A0792E);
+    color: var(--hr-black);
+    font-weight: 800;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--hr-radius-sm);
+    z-index: 10;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 2px 6px rgba(201, 161, 74, 0.5);
+}
+
+.card-image-container {
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+}
+
+.card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.room-card:hover .card-image {
+    transform: scale(1.04);
+}
+
+.card-body {
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.room-name {
+    color: var(--hr-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+}
+
+.room-meta {
+    color: var(--hr-text-weak);
+    font-size: 0.825rem;
+    margin: 0;
+}
+
+/* Bed type + view inline chips */
+.meta-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+}
+
+.meta-chip {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--hr-text-weak);
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2rem;
+}
+
+.room-occupancy {
+    color: var(--hr-text-weak);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.rate-block {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.bar-rate {
+    color: var(--hr-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.bar-rate-strike {
+    color: var(--hr-text-weak);
+    text-decoration: line-through;
+    font-size: 0.8rem;
+}
+
+.unity-rate {
+    color: var(--hr-gold);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.unity-nudge {
+    color: var(--hr-text-weak);
+    font-size: 0.725rem;
+    margin: 0.2rem 0 0;
+    font-style: italic;
+}
+
+.card-actions {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.chip {
+    border-radius: 2rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--hr-gold);
+    background: transparent;
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
+}
+
+.chip-primary {
+    background-color: var(--hr-gold);
+    color: var(--hr-black);
+    border-color: var(--hr-gold);
+}
+
+.chip-primary:hover {
+    background-color: #DEB86A;
+    border-color: #DEB86A;
+    box-shadow: 0 2px 8px rgba(201, 161, 74, 0.4);
+}
+
+.chip-secondary {
+    color: var(--hr-gold);
+}
+
+.chip-secondary:hover {
+    background-color: rgba(201, 161, 74, 0.1);
+}
+
+.chip-ghost {
+    color: var(--hr-text-weak);
+    border-color: rgba(170, 170, 170, 0.4);
+}
+
+.chip-ghost:hover {
+    color: var(--hr-text);
+    border-color: var(--hr-text-weak);
+}

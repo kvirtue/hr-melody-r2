@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Summary_Reviewed__c</fullName>
+    <label>Summary Reviewed</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>Percept session_summary_reviewed. Set true when SUMMARY_REVIEWED event fires. Prerequisite for Handoff_To_IBE action.</description>
+</CustomField>

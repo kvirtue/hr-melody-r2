@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Unity_Participating__c</fullName>
+    <label>Unity Participating</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>True = Unity discount and comp rates available at this property.</description>
+</CustomField>

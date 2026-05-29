@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingSession_VR002</fullName>
+    <active>true</active>
+    <description>Unity and Comp rates require authenticated Unity member ID.</description>
+    <errorConditionFormula>(ISPICKVAL(HR_Rate_Code__c, "UNITY") || ISPICKVAL(HR_Rate_Code__c, "COMP")) &amp;&amp; (NOT(ISPICKVAL(HR_Auth_State__c, "Unity_Authenticated")) || ISBLANK(HR_Unity_Member_ID__c))</errorConditionFormula>
+    <errorMessage>Unity and Comp rates require Unity authentication and a Member ID.</errorMessage>
+    <errorDisplayField>HR_Rate_Code__c</errorDisplayField>
+</ValidationRule>

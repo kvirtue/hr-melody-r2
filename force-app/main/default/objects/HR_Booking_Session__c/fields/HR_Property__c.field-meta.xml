@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Property__c</fullName>
+    <label>Property</label>
+    <type>Lookup</type>
+    <referenceTo>HR_Property__c</referenceTo>
+    <relationshipLabel>Booking Sessions</relationshipLabel>
+    <relationshipName>Booking_Sessions</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <required>false</required>
+    <description>Populated at PROPERTY_CONFIRMED state transition. Null until guest confirms property.</description>
+</CustomField>

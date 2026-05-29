@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_IP_Address__c</fullName>
+    <label>IP Address</label>
+    <type>Text</type>
+    <length>45</length>
+    <required>false</required>
+    <description>IPv4 or IPv6. For geo/language breakdown in analytics.</description>
+</CustomField>

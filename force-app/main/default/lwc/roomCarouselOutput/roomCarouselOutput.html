@@ -1,0 +1,11 @@
+<template>
+    <template lwc:if={hasError}>
+        <div class="slds-p-around_medium slds-text-color_destructive">{errorMessage}</div>
+    </template>
+    <template lwc:elseif={hasRooms}>
+        <c-room-carousel-wrapper rooms={rooms} onbook={handleBook} ondetails={handleDetails} onviewall={handleViewAll}></c-room-carousel-wrapper>
+    </template>
+    <template lwc:else>
+        <div class="slds-p-around_medium slds-text-color_weak">No rooms available.</div>
+    </template>
+</template>

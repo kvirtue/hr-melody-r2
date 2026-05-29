@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_In_Scope_R2__c</fullName>
+    <label>In Scope R2</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>True = active in Melody R2 booking flow. VR004 blocks save if true and IBE Base URL is blank.</description>
+</CustomField>

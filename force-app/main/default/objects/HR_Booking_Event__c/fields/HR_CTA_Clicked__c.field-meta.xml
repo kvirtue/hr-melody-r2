@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_CTA_Clicked__c</fullName>
+    <label>CTA Clicked</label>
+    <type>Text</type>
+    <length>255</length>
+    <required>false</required>
+    <description>Chip or button label at time of event. Null for non-interaction events (API calls, errors, state transitions).</description>
+</CustomField>

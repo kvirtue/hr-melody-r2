@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Rate_Selected__c</fullName>
+    <label>Rate Selected</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>Percept session_rate_selected. Set true at RATE_CONFIRMED. Prerequisite for Show_Summary action.</description>
+</CustomField>

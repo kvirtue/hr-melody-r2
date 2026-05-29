@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>CLT wrapper for Find Rooms Direct. Receives structured inputs from the GenAiFunction, calls FindRoomsDirect @InvocableMethod, and outputs RoomCarouselDTO as a typed Apex variable so the CLT renderable flag is preserved through the GenAiFunction pipeline.</description>
+    <label>Find Rooms Direct Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Active</status>
+    <interviewLabel>Find Rooms Direct Flow {!$Flow.CurrentDateTime}</interviewLabel>
+
+    <!-- ── Input variables ───────────────────────────────────────────────── -->
+    <variables>
+        <name>propertyTag</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Canonical property tag (e.g. Hollywood, Tampa).</description>
+    </variables>
+    <variables>
+        <name>checkInDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Guest check-in date.</description>
+    </variables>
+    <variables>
+        <name>checkOutDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Guest check-out date.</description>
+    </variables>
+    <variables>
+        <name>adults</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Number of adult guests.</description>
+    </variables>
+    <variables>
+        <name>children</name>
+        <dataType>Number</dataType>
+        <scale>0</scale>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Number of child guests.</description>
+    </variables>
+    <variables>
+        <name>rateMode</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+        <description>Rate context: bar for standard BAR pricing, member for Unity member rates.</description>
+    </variables>
+
+    <!-- ── Output variable: typed as RoomCarouselDTO ─────────────────────── -->
+    <variables>
+        <name>rooms</name>
+        <apexClass>RoomCarouselDTO</apexClass>
+        <dataType>Apex</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <description>Room carousel payload returned to the GenAiFunction as c__roomCarousel.</description>
+    </variables>
+
+    <!-- ── Start ──────────────────────────────────────────────────────────── -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Call_Find_Rooms_Direct</targetReference>
+        </connector>
+    </start>
+
+    <!-- ── Apex action: FindRoomsDirect @InvocableMethod ─────────────────── -->
+    <actionCalls>
+        <name>Call_Find_Rooms_Direct</name>
+        <label>Call Find Rooms Direct</label>
+        <locationX>176</locationX>
+        <locationY>176</locationY>
+        <actionName>FindRoomsDirect</actionName>
+        <actionType>apex</actionType>
+        <inputParameters>
+            <name>propertyTag</name>
+            <value>
+                <elementReference>propertyTag</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>checkInDate</name>
+            <value>
+                <elementReference>checkInDate</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>checkOutDate</name>
+            <value>
+                <elementReference>checkOutDate</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>adults</name>
+            <value>
+                <elementReference>adults</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>children</name>
+            <value>
+                <elementReference>children</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>rateMode</name>
+            <value>
+                <elementReference>rateMode</elementReference>
+            </value>
+        </inputParameters>
+        <outputParameters>
+            <assignToReference>rooms</assignToReference>
+            <name>rooms</name>
+        </outputParameters>
+    </actionCalls>
+</Flow>

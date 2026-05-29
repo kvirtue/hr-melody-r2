@@ -1,0 +1,9 @@
+.wrapper {
+  width: 100%;
+}
+
+.empty {
+  padding: 1rem;
+  text-align: center;
+  color: #666;
+}

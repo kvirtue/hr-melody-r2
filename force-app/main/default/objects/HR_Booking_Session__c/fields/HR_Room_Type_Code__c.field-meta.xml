@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Room_Type_Code__c</fullName>
+    <label>Room Type Code</label>
+    <type>Text</type>
+    <length>50</length>
+    <required>false</required>
+    <description>SHR room type code. Set at RATE_CONFIRMED. Used in IBE URL.</description>
+</CustomField>

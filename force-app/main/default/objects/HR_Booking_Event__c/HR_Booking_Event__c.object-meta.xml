@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>HR Booking Event</label>
+    <pluralLabel>HR Booking Events</pluralLabel>
+    <nameField>
+        <label>Event Name</label>
+        <type>AutoNumber</type>
+        <displayFormat>EVENT-{00000000}</displayFormat>
+        <startingNumber>1</startingNumber>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ControlledByParent</sharingModel>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>false</enableSearch>
+    <description>Append-only immutable event log. One record per significant user action, state transition, API call, error, or metric measurement. Powers all Melody Metrics MVP reporting. VR001 enforces immutability after insert.</description>
+</CustomObject>

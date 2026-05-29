@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingSession_VR004</fullName>
+    <active>true</active>
+    <description>Rooms count must be at least ceiling(total guests / max occupants per room) when both occupant fields are populated and property is set.</description>
+    <errorConditionFormula>NOT(ISBLANK(HR_Adults__c)) &amp;&amp; NOT(ISBLANK(HR_Property__c)) &amp;&amp; HR_Rooms__c &lt; CEILING((HR_Adults__c + NULLVALUE(HR_Children__c, 0)) / HR_Property__r.HR_Max_Occupants_Per_Room__c)</errorConditionFormula>
+    <errorMessage>Room count is too low for the number of guests. Increase Rooms or reduce occupants.</errorMessage>
+    <errorDisplayField>HR_Rooms__c</errorDisplayField>
+</ValidationRule>

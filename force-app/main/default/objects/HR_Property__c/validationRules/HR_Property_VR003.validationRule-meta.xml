@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Property_VR003</fullName>
+    <active>true</active>
+    <description>Canonical Tag must be populated. (Belt-and-suspenders — field is also marked Required.)</description>
+    <errorConditionFormula>ISBLANK(HR_Canonical_Tag__c)</errorConditionFormula>
+    <errorMessage>Canonical Tag is required and must match the AF_Property_Tag__c value in AF_Property_Code_Mapping__c.</errorMessage>
+</ValidationRule>

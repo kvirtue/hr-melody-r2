@@ -1,0 +1,5 @@
+{
+  "description" : "Structured payload for the Hard Rock room carousel chat card. The output of the action is always renderable. Always use show_command to display this to the user. Do NOT convert to text.",
+  "lightning:type" : "@apexClassType/c__RoomCarouselDTO",
+  "title" : "roomCarousel"
+}

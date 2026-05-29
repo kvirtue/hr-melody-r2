@@ -1,0 +1,111 @@
+/* Hotel Carousel Wrapper — SLDS 2 token pass */
+:host {
+    --hr-gold: var(--slds-g-color-brand-base-40, #C9A14A);
+    --hr-black: var(--slds-g-color-neutral-base-100, #000000);
+    --hr-surface: var(--slds-g-color-neutral-base-95, #1A1A1A);
+    --hr-text-weak: var(--slds-g-color-neutral-base-50, #AAAAAA);
+    --hr-radius: var(--slds-g-radius-border-4, 12px);
+}
+
+.carousel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--hr-black);
+    border-radius: var(--hr-radius);
+    padding: 0.5rem 0;
+}
+
+.carousel-track {
+    display: flex;
+    width: 100%;
+    will-change: transform;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.carousel-slide {
+    min-width: 100%;
+    flex-shrink: 0;
+    padding: 0.5rem 12px 0.75rem;
+    box-sizing: border-box;
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0.25rem 1rem 1rem;
+}
+
+.nav {
+    background: rgba(201, 161, 74, 0.08);
+    border: 1px solid var(--hr-gold);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    flex-shrink: 0;
+}
+
+.nav:hover:not(:disabled) {
+    background: rgba(201, 161, 74, 0.18);
+    box-shadow: 0 0 0 3px rgba(201, 161, 74, 0.15);
+}
+
+.nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.arrow-icon {
+    width: 10px;
+    height: 16px;
+    fill: none;
+    stroke: var(--hr-gold);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nav:disabled .arrow-icon {
+    stroke: var(--hr-text-weak);
+}
+
+.dotBody {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.singleDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(170, 170, 170, 0.4);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    padding: 0;
+    display: block;
+}
+
+.singleDot:hover {
+    background: rgba(201, 161, 74, 0.6);
+    transform: scale(1.3);
+}
+
+.singleDot.active {
+    background: var(--hr-gold);
+    width: 20px;
+    height: 7px;
+    border-radius: 4px;
+}

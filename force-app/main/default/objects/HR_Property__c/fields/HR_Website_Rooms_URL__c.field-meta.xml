@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Website_Rooms_URL__c</fullName>
+    <label>Website Rooms URL</label>
+    <type>Url</type>
+    <required>false</required>
+    <description>Deep-link for View All Rooms chip (BRD 2.01.06). Points to property hotel website rooms page.</description>
+</CustomField>

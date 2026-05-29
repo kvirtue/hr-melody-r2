@@ -1,0 +1,45 @@
+<template>
+    <article class="hr-card">
+        <div class="image-wrap">
+            <img src={computedImageUrl} alt={altText} onerror={useFallback} />
+            <template lwc:if={hasStars}>
+                <div class="star-badge">
+                    <span class="star">&#9733;</span>
+                    <span>{starRating}</span>
+                </div>
+            </template>
+            <template lwc:if={isUnityParticipating}>
+                <div class="unity-chip">Unity</div>
+            </template>
+        </div>
+
+        <div class="content">
+            <h3 class="name" title={hotelName}>{hotelName}</h3>
+
+            <template lwc:if={hasCityLabel}>
+                <div class="address">
+                    <span class="loc-icon">&#128205;</span>
+                    <span class="addr-text">{cityLabel}</span>
+                </div>
+            </template>
+            <template lwc:elseif={hasAddress}>
+                <div class="address">
+                    <span class="loc-icon">&#128205;</span>
+                    <span class="addr-text">{address}</span>
+                </div>
+            </template>
+
+            <template lwc:if={roomSummary}>
+                <div class="rooms">
+                    <span class="label">Rooms:</span>
+                    <span>{roomSummary}</span>
+                </div>
+            </template>
+
+            <div class="actions">
+                <button class="pill-btn pill-btn--primary" onclick={handleBookClick}>Choose Property</button>
+                <button class="pill-btn pill-btn--secondary" onclick={handleViewAllClick}>See all hotels</button>
+            </div>
+        </div>
+    </article>
+</template>

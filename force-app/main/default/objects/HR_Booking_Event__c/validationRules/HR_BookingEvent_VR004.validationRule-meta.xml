@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingEvent_VR004</fullName>
+    <active>true</active>
+    <description>Latency must be non-negative when populated.</description>
+    <errorConditionFormula>NOT(ISBLANK(HR_Latency_MS__c)) &amp;&amp; HR_Latency_MS__c &lt; 0</errorConditionFormula>
+    <errorMessage>Latency MS must be 0 or greater.</errorMessage>
+    <errorDisplayField>HR_Latency_MS__c</errorDisplayField>
+</ValidationRule>

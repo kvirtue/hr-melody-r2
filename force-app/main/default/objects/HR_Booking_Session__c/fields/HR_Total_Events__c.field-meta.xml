@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Total_Events__c</fullName>
+    <label>Total Events</label>
+    <type>Summary</type>
+    <summaryForeignKey>HR_Booking_Event__c.HR_Booking_Session__c</summaryForeignKey>
+    <summaryOperation>COUNT</summaryOperation>
+    <required>false</required>
+    <description>Count of all HR_Booking_Event__c records on this session. Populated automatically by master-detail roll-up.</description>
+</CustomField>

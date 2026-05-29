@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_BookingEvent_VR001</fullName>
+    <active>true</active>
+    <description>Immutability guard. Blocks any update to core audit fields after initial insert.</description>
+    <errorConditionFormula>NOT(ISNEW()) &amp;&amp; (ISCHANGED(HR_Event_Timestamp__c) || ISCHANGED(HR_Event_Type__c) || ISCHANGED(HR_Booking_Session__c))</errorConditionFormula>
+    <errorMessage>Booking Event records are immutable after insert. Event Timestamp, Event Type, and Booking Session cannot be changed.</errorMessage>
+</ValidationRule>

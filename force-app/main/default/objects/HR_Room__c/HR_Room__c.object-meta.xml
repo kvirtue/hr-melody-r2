@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>HR Room</label>
+    <pluralLabel>HR Rooms</pluralLabel>
+    <nameField>
+        <label>Room Name</label>
+        <type>Text</type>
+    </nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>Read</sharingModel>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <description>Demo room inventory backing the Melody R2 room carousel. Replaces live SHR Windsurfer API response until HR_SHR_Hotel_ID__c is confirmed. OWD Public Read Only — Agentforce GetRooms flow reads without sharing elevation.</description>
+</CustomObject>

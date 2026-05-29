@@ -1,0 +1,35 @@
+<template>
+    <div class="carousel">
+        <div class="carousel-track" style={trackStyle}>
+            <template for:each={slides} for:item="slide">
+                <div key={slide.index} class="carousel-slide">
+                    <c-hotel-card-carousel hotel={slide.hotel} onbook={handleBook} onviewall={handleViewAll}></c-hotel-card-carousel>
+                </div>
+            </template>
+        </div>
+        <div class="carousel-controls">
+            <button class="nav" aria-label="Previous" onclick={handlePrevious} disabled={isFirstSlide}>
+                <span class="slds-assistive-text">Previous</span>
+                <svg class="arrow-icon" viewBox="0 0 11 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <polyline points="10.5,0 0,9 10.5,18"></polyline>
+                </svg>
+            </button>
+            <template for:each={dots} for:item="dot">
+                <div key={dot.index} class="dotBody">
+                    <span
+                        data-index={dot.index}
+                        class={dot.className}
+                        onclick={handleDotClick}
+                        data-dot-index={dot.index}
+                        aria-label={dot.ariaLabel}></span>
+                </div>
+            </template>
+            <button class="nav" aria-label="Next" onclick={handleNext} disabled={isLastSlide}>
+                <span class="slds-assistive-text">Next</span>
+                <svg class="arrow-icon" viewBox="0 0 11 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <polyline points="0,0 10.5,9 0,18"></polyline>
+                </svg>
+            </button>
+        </div>
+    </div>
+</template>

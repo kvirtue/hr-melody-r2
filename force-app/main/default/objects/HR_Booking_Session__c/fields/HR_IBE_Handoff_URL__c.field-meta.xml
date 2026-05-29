@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_IBE_Handoff_URL__c</fullName>
+    <label>IBE Handoff URL</label>
+    <type>Url</type>
+    <required>false</required>
+    <description>Constructed by BuildIBEUrl Apex invocable at SUMMARY_REVIEW. Full deep-link to SHR IBE cart with all booking params pre-populated. Max 2048 chars.</description>
+</CustomField>

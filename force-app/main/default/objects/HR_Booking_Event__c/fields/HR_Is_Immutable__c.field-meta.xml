@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Is_Immutable__c</fullName>
+    <label>Is Immutable</label>
+    <type>Checkbox</type>
+    <defaultValue>true</defaultValue>
+    <description>Always true after insert. Guards VR001. Set to true by LogBookingEvent invocable at insert. A subsequent update that sets this to false triggers VR001 block.</description>
+</CustomField>
